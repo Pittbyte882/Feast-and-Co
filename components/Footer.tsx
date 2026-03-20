@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
+import { siteConfig } from '@/lib/siteConfig'
 
 const QUICK_LINKS = ['Home', 'Packages', 'Gallery', 'About', 'FAQ', 'Contact']
 const SERVICES = ['Wedding Catering', 'Corporate Events', 'Private Parties', 'Galas & Fundraisers', 'Add-On Services', 'Custom Menus']
@@ -18,18 +20,22 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-16">
 
           {/* Brand */}
-          <div className="lg:col-span-1">
+          <div>
             <Link href="/">
-              <span className="font-cormorant italic text-3xl" style={{ color: 'var(--color-text)' }}>
-                Feast <span style={{ color: 'var(--color-accent)' }}>&amp;</span> Co
-              </span>
+              {siteConfig.logo.image ? (
+                <Image src={siteConfig.logo.image} alt={siteConfig.logo.altText} width={siteConfig.logo.width} height={siteConfig.logo.height} className="object-contain" />
+              ) : (
+                <span className="font-cormorant italic text-3xl" style={{ color: 'var(--color-text)' }}>
+                  {siteConfig.name}
+                </span>
+              )}
             </Link>
             <p className="mt-5 text-sm leading-relaxed font-light" style={{ color: 'var(--color-muted)' }}>
-              Crafting unforgettable dining experiences for life's most meaningful moments. Serving the greater metropolitan area since 2008.
+              {siteConfig.tagline}. Serving the greater metropolitan area since 2008.
             </p>
             <div className="flex items-center gap-4 mt-6">
-              {['Instagram', 'Facebook', 'Pinterest'].map(s => (
-                <a key={s} href="#" className="footer-social">{s}</a>
+              {Object.entries(siteConfig.social).map(([platform, url]) => (
+                <a key={platform} href={url} className="footer-social">{platform.charAt(0).toUpperCase() + platform.slice(1)}</a>
               ))}
             </div>
           </div>
@@ -40,9 +46,7 @@ export default function Footer() {
             <ul className="flex flex-col gap-3">
               {QUICK_LINKS.map(l => (
                 <li key={l}>
-                  <Link href={l === 'Home' ? '/' : `/${l.toLowerCase()}`} className="footer-link">
-                    {l}
-                  </Link>
+                  <Link href={l === 'Home' ? '/' : `/${l.toLowerCase()}`} className="footer-link">{l}</Link>
                 </li>
               ))}
             </ul>
@@ -53,9 +57,7 @@ export default function Footer() {
             <h4 className="eyebrow mb-6">Services</h4>
             <ul className="flex flex-col gap-3">
               {SERVICES.map(s => (
-                <li key={s} className="text-sm font-light" style={{ color: 'var(--color-muted)' }}>
-                  {s}
-                </li>
+                <li key={s} className="text-sm font-light" style={{ color: 'var(--color-muted)' }}>{s}</li>
               ))}
             </ul>
           </div>
@@ -65,16 +67,14 @@ export default function Footer() {
             <h4 className="eyebrow mb-6">Contact Us</h4>
             <ul className="flex flex-col gap-4">
               {[
-                { label: 'Address', value: '142 Grand Avenue, Suite 300\nNew York, NY 10013' },
-                { label: 'Phone',   value: '(212) 555-0184' },
-                { label: 'Email',   value: 'hello@feastandco.com' },
-                { label: 'Hours',   value: 'Mon - Fri: 9am - 6pm\nSat: 10am - 4pm' },
+                { label: 'Address', value: siteConfig.address },
+                { label: 'Phone',   value: siteConfig.phone },
+                { label: 'Email',   value: siteConfig.email },
+                { label: 'Hours',   value: `${siteConfig.hours.weekday}\n${siteConfig.hours.weekend}` },
               ].map(c => (
                 <li key={c.label}>
                   <span className="eyebrow" style={{ fontSize: '0.6rem' }}>{c.label}</span>
-                  <p className="mt-1 text-sm font-light leading-relaxed whitespace-pre-line" style={{ color: 'var(--color-muted)' }}>
-                    {c.value}
-                  </p>
+                  <p className="mt-1 text-sm font-light leading-relaxed whitespace-pre-line" style={{ color: 'var(--color-muted)' }}>{c.value}</p>
                 </li>
               ))}
             </ul>
@@ -82,11 +82,10 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Bottom bar */}
       <div style={{ borderTop: '1px solid var(--color-border)' }}>
         <div className="section-container py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs font-light" style={{ color: 'var(--color-muted)' }}>
-            &copy; {new Date().getFullYear()} Feast &amp; Co. All rights reserved.
+            &copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
           </p>
           <p className="text-xs font-light" style={{ color: 'var(--color-muted)' }}>
             Crafted with care &middot; New York City

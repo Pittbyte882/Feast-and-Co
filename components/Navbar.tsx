@@ -1,9 +1,11 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useTheme, Theme } from '@/context/ThemeContext'
+import { siteConfig } from '@/lib/siteConfig'
 
 const LINKS = [
   { href: '/',         label: 'Home' },
@@ -35,14 +37,11 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'backdrop-blur-md border-b'
-          : ''
-      }`}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300`}
       style={{
         backgroundColor: scrolled ? 'var(--color-bg)' : 'transparent',
-        borderColor: scrolled ? 'var(--color-border)' : 'transparent',
+        borderBottom: scrolled ? '1px solid var(--color-border)' : 'none',
+        backdropFilter: scrolled ? 'blur(12px)' : 'none',
       }}
     >
       <div className="section-container">
@@ -50,12 +49,29 @@ export default function Navbar() {
 
           {/* Logo */}
           <Link href="/" className="flex-shrink-0">
-            <span
-              className="font-cormorant italic text-3xl tracking-wide"
-              style={{ color: 'var(--color-text)' }}
-            >
-              Feast <span style={{ color: 'var(--color-accent)' }}>&amp;</span> Co
-            </span>
+            {siteConfig.logo.image ? (
+              <Image
+                src={siteConfig.logo.image}
+                alt={siteConfig.logo.altText}
+                width={siteConfig.logo.width}
+                height={siteConfig.logo.height}
+                className="object-contain"
+              />
+            ) : (
+              <span
+                className="font-cormorant italic text-3xl tracking-wide"
+                style={{ color: 'var(--color-text)' }}
+              >
+                {siteConfig.name.includes('&')
+                  ? <>
+                      {siteConfig.name.split('&')[0]}
+                      <span style={{ color: 'var(--color-accent)' }}>&amp;</span>
+                      {siteConfig.name.split('&')[1]}
+                    </>
+                  : siteConfig.name
+                }
+              </span>
+            )}
           </Link>
 
           {/* Desktop Nav */}
@@ -71,9 +87,8 @@ export default function Navbar() {
             ))}
           </nav>
 
-          {/* Right: swatches + mobile toggle */}
+          {/* Right: swatches + CTA */}
           <div className="flex items-center gap-5">
-            {/* Theme Swatches */}
             <div className="hidden sm:flex items-center gap-2.5">
               {SWATCHES.map(s => (
                 <button
@@ -89,64 +104,36 @@ export default function Navbar() {
                 />
               ))}
             </div>
-
-            {/* Book CTA -- desktop */}
             <Link href="/contact" className="hidden lg:block btn-primary text-sm py-3 px-6">
               Book Now
             </Link>
-
-            {/* Hamburger */}
             <button
               className="lg:hidden flex flex-col gap-1.5 p-2"
               onClick={() => setOpen(!open)}
-              aria-label="Menu"
             >
-              <span
-                className={`block w-6 h-px transition-all duration-300 ${open ? 'rotate-45 translate-y-2' : ''}`}
-                style={{ backgroundColor: 'var(--color-text)' }}
-              />
-              <span
-                className={`block w-6 h-px transition-all duration-300 ${open ? 'opacity-0' : ''}`}
-                style={{ backgroundColor: 'var(--color-text)' }}
-              />
-              <span
-                className={`block w-6 h-px transition-all duration-300 ${open ? '-rotate-45 -translate-y-2' : ''}`}
-                style={{ backgroundColor: 'var(--color-text)' }}
-              />
+              <span className={`block w-6 h-px transition-all duration-300 ${open ? 'rotate-45 translate-y-2' : ''}`} style={{ backgroundColor: 'var(--color-text)' }} />
+              <span className={`block w-6 h-px transition-all duration-300 ${open ? 'opacity-0' : ''}`} style={{ backgroundColor: 'var(--color-text)' }} />
+              <span className={`block w-6 h-px transition-all duration-300 ${open ? '-rotate-45 -translate-y-2' : ''}`} style={{ backgroundColor: 'var(--color-text)' }} />
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile drawer */}
       <div
         className={`lg:hidden overflow-hidden transition-all duration-300 ${open ? 'max-h-screen' : 'max-h-0'}`}
         style={{ backgroundColor: 'var(--color-bg)', borderTop: '1px solid var(--color-border)' }}
       >
         <div className="section-container py-8 flex flex-col gap-6">
           {LINKS.map(l => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="nav-link text-base"
-              onClick={() => setOpen(false)}
-            >
+            <Link key={l.href} href={l.href} className="nav-link text-base" onClick={() => setOpen(false)}>
               {l.label}
             </Link>
           ))}
-          {/* Mobile swatches */}
           <div className="flex items-center gap-3 pt-2">
             {SWATCHES.map(s => (
-              <button
-                key={s.id}
-                onClick={() => setTheme(s.id)}
-                className="w-5 h-5 rounded-full"
-                style={{
-                  backgroundColor: s.color,
-                  outline: theme === s.id ? `2px solid ${s.color}` : '2px solid transparent',
-                  outlineOffset: '2px',
-                }}
-              />
+              <button key={s.id} onClick={() => setTheme(s.id)} className="w-5 h-5 rounded-full"
+                style={{ backgroundColor: s.color, outline: theme === s.id ? `2px solid ${s.color}` : '2px solid transparent', outlineOffset: '2px' }} />
             ))}
           </div>
           <Link href="/contact" className="btn-primary text-center mt-2" onClick={() => setOpen(false)}>

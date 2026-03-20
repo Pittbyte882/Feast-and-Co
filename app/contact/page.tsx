@@ -2,6 +2,7 @@
 export const dynamic = 'force-dynamic'
 
 import { useState } from 'react'
+import { siteConfig } from '@/lib/siteConfig'
 import { useInView } from '@/hooks/useInView'
 
 function Reveal({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
@@ -126,12 +127,26 @@ export default function ContactPage() {
                 </div>
 
                 {/* Map placeholder */}
+                {siteConfig.contact.mapEmbedUrl ? (
+                <iframe
+                  src={siteConfig.contact.mapEmbedUrl}
+                  width="100%"
+                  height="220"
+                  style={{ border: '1px solid var(--color-border)', display: 'block' }}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              ) : (
                 <div
                   className="w-full flex items-center justify-center"
-                  style={{ height: '180px', backgroundColor: 'var(--color-bg3)', border: '1px solid var(--color-border)' }}
+                  style={{ height: '220px', backgroundColor: 'var(--color-bg3)', border: '1px solid var(--color-border)' }}
                 >
-                  <span className="font-cormorant italic text-xl opacity-20" style={{ color: 'var(--color-text)' }}>Map Placeholder</span>
+                  <span className="font-cormorant italic text-xl opacity-20" style={{ color: 'var(--color-text)' }}>
+                    Map Placeholder
+                  </span>
                 </div>
+              )}
 
                 <div className="flex items-center gap-6 mt-8" style={{ borderTop: '1px solid var(--color-border)', paddingTop: '1.5rem' }}>
                   {['Instagram', 'Facebook', 'Pinterest'].map(s => (
